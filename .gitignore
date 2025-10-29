@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+env/
+venv/
+
+# Flask
+instance/
+*.db
+
+# Docker
+mysql-data/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+*.pem
+
+# VSCode and misc
+.vscode/
+.idea/
