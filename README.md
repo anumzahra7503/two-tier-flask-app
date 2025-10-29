@@ -1,174 +1,98 @@
-# ��� Two-Tier Flask App (Flask + MySQL + Docker)
+# Two-Tier Flask Application (Flask + MySQL + Docker)
 
-This project demonstrates a **two-tier web application** architecture using:
-- **Flask** as the frontend (Python web framework)
-- **MySQL** as the database
-- **Docker** for containerization and deployment
-
----
-
-## ��� Features
-- Simple message board where users can add and view messages
-- Dockerized Flask app connected to a MySQL database
-- Ready for AWS EC2 or Kubernetes deployment
+## Overview
+This project is a two-tier web application built using Flask (Python) for the web server and MySQL for the database.  
+The entire setup is containerized using Docker, allowing easy deployment and scalability.
 
 ---
 
-## ⚙️ Setup Instructions
+## Architecture
 
-### 1. Clone the repository
-```bash
-git clone https://github.com/anumzahra7503/two-tier-flask-app.git
-cd two-tier-flask-app
-# ��� Two-Tier Flask App (Flask + MySQL + Docker)
+Client (Browser)
+↓
+Flask Application (Container)
+↓
+MySQL Database (Container)
 
-This project demonstrates a **two-tier web application** architecture using:
-- **Flask** as the frontend (Python web framework)
-- **MySQL** as the database
-- **Docker** for containerization and deployment
 
----
-
-## ��� Features
-- Simple message board where users can add and view messages
-- Dockerized Flask app connected to a MySQL database
-- Ready for AWS EC2 or Kubernetes deployment
+- The Flask container runs the web app and communicates with the database.
+- The MySQL container stores submitted messages.
+- Containers are networked using Docker.
 
 ---
 
-## ⚙️ Setup Instructions
+## Docker Setup
 
-### 1. Clone the repository
-```bash
-git clone https://github.com/anumzahra7503/two-tier-flask-app.git
-cd two-tier-flask-app
- 
-# Flask App with MySQL Docker Setup
-
-This is a simple Flask app that interacts with a MySQL database. The app allows users to submit messages, which are then stored in the database and displayed on the frontend.
-
-## Prerequisites
-
-Before you begin, make sure you have the following installed:
-
-- Docker
-- Git (optional, for cloning the repository)
-
-## Setup
-
-1. Clone this repository (if you haven't already):
-
-   ```bash
-   git clone https://github.com/your-username/your-repo-name.git
-   ```
-
-2. Navigate to the project directory:
-
-   ```bash
-   cd your-repo-name
-   ```
-
-3. Create a `.env` file in the project directory to store your MySQL environment variables:
-
-   ```bash
-   touch .env
-   ```
-
-4. Open the `.env` file and add your MySQL configuration:
-
-   ```
-   MYSQL_HOST=mysql
-   MYSQL_USER=your_username
-   MYSQL_PASSWORD=your_password
-   MYSQL_DB=your_database
-   ```
-
-## Usage
-
-1. Start the containers using Docker Compose:
-
-   ```bash
-   docker-compose up --build
-   ```
-
-2. Access the Flask app in your web browser:
-
-   - Frontend: http://localhost
-   - Backend: http://localhost:5000
-
-3. Create the `messages` table in your MySQL database:
-
-   - Use a MySQL client or tool (e.g., phpMyAdmin) to execute the following SQL commands:
-   
-     ```sql
-     CREATE TABLE messages (
-         id INT AUTO_INCREMENT PRIMARY KEY,
-         message TEXT
-     );
-     ```
-
-4. Interact with the app:
-
-   - Visit http://localhost to see the frontend. You can submit new messages using the form.
-   - Visit http://localhost:5000/insert_sql to insert a message directly into the `messages` table via an SQL query.
-
-## Cleaning Up
-
-To stop and remove the Docker containers, press `Ctrl+C` in the terminal where the containers are running, or use the following command:
-
-```bash
-docker-compose down
-```
-
-## To run this two-tier application using  without docker-compose
-
-- First create a docker image from Dockerfile
+### Step 1: Build the Flask App Image
 ```bash
 docker build -t flaskapp .
-```
-
-- Now, make sure that you have created a network using following command
-```bash
-docker network create twotier
-```
-
-- Attach both the containers in the same network, so that they can communicate with each other
-
-i) MySQL container 
-```bash
+Step 2: Run the MySQL Container
 docker run -d \
-    --name mysql \
-    -v mysql-data:/var/lib/mysql \
-    --network=twotier \
-    -e MYSQL_DATABASE=mydb \
-    -e MYSQL_ROOT_PASSWORD=admin \
-    -p 3306:3306 \
-    mysql:5.7
+  --name mysql-db \
+  -e MYSQL_ROOT_PASSWORD=root \
+  -e MYSQL_DATABASE=flaskdb \
+  mysql:5.7
 
-```
-ii) Backend container
-```bash
+Step 3: Run the Flask Container
 docker run -d \
-    --name flaskapp \
-    --network=twotier \
-    -e MYSQL_HOST=mysql \
-    -e MYSQL_USER=root \
-    -e MYSQL_PASSWORD=admin \
-    -e MYSQL_DB=mydb \
-    -p 5000:5000 \
-    flaskapp:latest
+  -p 5000:5000 \
+  --name flask-app \
+  --link mysql-db:mysql \
+  -e MYSQL_HOST=mysql \
+  -e MYSQL_USER=root \
+  -e MYSQL_PASSWORD=root \
+  -e MYSQL_DB=flaskdb \
+  flaskapp
 
-```
+Access the Application
+Once both containers are running, open your browser and go to:
+http://<your-server-ip>:5000
 
-## Notes
 
-- Make sure to replace placeholders (e.g., `your_username`, `your_password`, `your_database`) with your actual MySQL configuration.
+Or, if running locally:
 
-- This is a basic setup for demonstration purposes. In a production environment, you should follow best practices for security and performance.
+http://localhost:5000
 
-- Be cautious when executing SQL queries directly. Validate and sanitize user inputs to prevent vulnerabilities like SQL injection.
+Using Docker Compose
+You can start the entire application stack with a single command:
 
-- If you encounter issues, check Docker logs and error messages for troubleshooting.
+docker-compose up -d
+Testing
+Open the web app in your browser.
+Submit a message using the input form.
 
-```
+The message will be stored in the MySQL database and displayed on the page.
 
+Project Structure
+two-tier-flask-app/
+│
+├── app.py
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
+├── templates/
+│   └── index.html
+├── message.sql
+└── README.md
+
+Future Enhancements
+
+Add CI/CD pipeline using Jenkins or GitHub Actions
+Deploy to AWS ECS or EKS
+Add user authentication
+Use an ORM such as SQLAlchemy
+
+Author:
+Developed by Anum Zahra
+
+
+---
+
+### Step 3: Commit and push to GitHub
+
+Once the file is saved, run these commands:
+
+```bash
+git add README.md
+git commit -m "Added README.md"
+git push origin main
